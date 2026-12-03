@@ -1,0 +1,48 @@
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+backend/aura_shield.db-*
+backend/aura_shield.db
+backend/.jwt_secret
+backend/.vapid_private.pem
+backend/.env
+.env
+.env.*
+!.env.example
+*.env.local
+
+# IDE and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs and test coverage
+*.log
+coverage/
+
+# Common build output
+dist/
+build/
+
+# Generated model, city-build, and application output
+backend/models/*.joblib
+backend/models/**/risk_model.joblib
+backend/data/cities/**/resources.cache.json
+backend/static/
+reports/*.png
+tests_e2e/e2e_results.json
+tests_e2e/map_results.json
+tests_e2e/screenshots/
+
+# Python environments
+.venv/
+**/.venv/
+venv/
+**/venv/
+__pycache__/
+*.py[cod]
+node_modules/

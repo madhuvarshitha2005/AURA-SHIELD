@@ -1,0 +1,115 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-cream-50 font-sans text-plum-700 antialiased; }
+  h1, h2, h3 { @apply text-plum-800; }
+  ::selection { @apply bg-lavender-200 text-plum-900; }
+  :focus-visible { @apply outline-none ring-2 ring-lavender-400 ring-offset-2 ring-offset-cream-50; }
+}
+
+@layer components {
+  .card { @apply rounded-3xl border border-lavender-100 bg-white/90 p-5 shadow-soft backdrop-blur; }
+  .card-tint { @apply rounded-3xl border border-lavender-100 bg-gradient-to-br from-lavender-50 via-white to-blush-50 p-5 shadow-soft; }
+  .card-title { @apply flex items-center gap-2 font-display text-lg font-semibold text-plum-800; }
+  .muted { @apply text-plum-400; }
+  .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-plum-400; }
+  .input { @apply w-full rounded-2xl border border-lavender-200 bg-white px-4 py-2.5 text-sm text-plum-800 placeholder:text-plum-300 shadow-sm transition focus:border-lavender-400 focus:outline-none focus:ring-4 focus:ring-lavender-100 disabled:opacity-60; }
+  .select { @apply input appearance-none pr-10; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238b6a88' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-position: right 0.9rem center; background-repeat: no-repeat; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-50; }
+  .btn-primary { @apply btn bg-gradient-to-r from-lavender-600 to-lavender-500 text-white shadow-glow hover:from-lavender-700 hover:to-lavender-600; }
+  .btn-soft { @apply btn bg-lavender-100 text-lavender-800 hover:bg-lavender-200; }
+  .btn-ghost { @apply btn text-plum-500 hover:bg-lavender-50 hover:text-plum-800; }
+  .btn-outline { @apply btn border border-lavender-200 bg-white text-plum-700 hover:border-lavender-300 hover:bg-lavender-50; }
+  .btn-danger { @apply btn bg-gradient-to-r from-blush-600 to-blush-500 text-white shadow-sos hover:from-blush-700 hover:to-blush-600; }
+  .btn-success { @apply btn bg-emerald-500 text-white shadow-soft hover:bg-emerald-600; }
+  .btn-sm { @apply rounded-xl px-3 py-1.5 text-xs; }
+  .btn-lg { @apply rounded-3xl px-6 py-3.5 text-base; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full bg-lavender-100 px-2.5 py-0.5 text-[11px] font-semibold text-lavender-800; }
+  .chip-blush { @apply chip bg-blush-100 text-blush-700; }
+  .chip-green { @apply chip bg-emerald-50 text-emerald-700; }
+  .chip-amber { @apply chip bg-amber-50 text-amber-700; }
+  .chip-gray { @apply chip bg-lilac-100 text-plum-500; }
+  .toggle { @apply relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-lilac-300 transition; }
+  .toggle[data-on="true"] { @apply bg-lavender-500; }
+  .toggle > span { @apply inline-block h-5 w-5 translate-x-0.5 rounded-full bg-white shadow transition; }
+  .toggle[data-on="true"] > span { @apply translate-x-[22px]; }
+  .seg { @apply inline-flex rounded-2xl bg-lavender-50 p-1; }
+  .seg > button { @apply rounded-xl px-3 py-1.5 text-xs font-semibold text-plum-400 transition; }
+  .seg > button[data-on="true"] { @apply bg-white text-lavender-700 shadow-sm; }
+  .table-soft { @apply w-full text-left text-sm; }
+  .table-soft th { @apply border-b border-lavender-100 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-plum-400; }
+  .table-soft td { @apply border-b border-lavender-50 px-3 py-2.5; }
+  .divider { @apply my-4 h-px bg-lavender-100; }
+  .kbd { @apply rounded-md border border-lavender-200 bg-lavender-50 px-1.5 py-0.5 text-[11px] font-semibold; }
+}
+
+/* Leaflet - soften OpenStreetMap tiles to match the palette */
+.leaflet-container { font-family: "Plus Jakarta Sans", system-ui, sans-serif; background: #f8f5ff; border-radius: 1.5rem; }
+.aura-map .leaflet-tile-pane { filter: saturate(.55) brightness(1.04) hue-rotate(-8deg) contrast(.95); }
+.leaflet-popup-content-wrapper { border-radius: 1rem; box-shadow: 0 8px 24px -8px rgba(110,76,140,.35); }
+.leaflet-popup-content { margin: 12px 14px; color: #472c46; font-size: 13px; }
+.leaflet-control-zoom a { color: #7447bd !important; }
+.leaflet-control-attribution { font-size: 10px; background: rgba(255,255,255,.75) !important; }
+.emoji-icon { background: none; border: none; }
+
+.scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #e4d9fd; border-radius: 9999px; }
+.pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+
+/* Discreet assistant mode: plain text, no colour or imagery */
+.discreet, .discreet * { font-family: ui-monospace, Menlo, monospace !important; color: #333 !important; background: #fff !important;
+  box-shadow: none !important; border-color: #ddd !important; background-image: none !important; }
+
+/* Subtle floral pattern behind the app (original motif) */
+.floral-bg {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='%239f7aea' fill-opacity='0.05'%3E%3Cg transform='translate(30 30)'%3E%3Cellipse cx='0' cy='-7' rx='4' ry='7'/%3E%3Cellipse cx='0' cy='7' rx='4' ry='7'/%3E%3Cellipse cx='-7' cy='0' rx='7' ry='4'/%3E%3Cellipse cx='7' cy='0' rx='7' ry='4'/%3E%3C/g%3E%3Cg transform='translate(110 100) rotate(20)'%3E%3Cpath d='M0 0C-6-12-16-14-18-8s4 9 12 9C-12 4-14 10-10 13s7-2 10-13z'/%3E%3Cpath d='M0 0C6-12 16-14 18-8s-4 9-12 9C12 4 14 10 10 13S3 11 0 0z'/%3E%3C/g%3E%3Ccircle cx='120' cy='30' r='2'/%3E%3Ccircle cx='40' cy='120' r='2.5'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(135deg, #f1ebff 0%, #ffe9ef 50%, #fdf8f0 100%);
+  background-attachment: fixed;
+}
+
+/* ---------- animated butterflies (decorative) ---------- */
+.bf-wing-l { animation: bf-flap-l var(--flap, 1.4s) ease-in-out infinite; }
+.bf-wing-r { animation: bf-flap-r var(--flap, 1.4s) ease-in-out infinite; }
+@keyframes bf-flap-l { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.2) skewY(6deg); } }
+@keyframes bf-flap-r { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.2) skewY(-6deg); } }
+.bf-float { animation-timing-function: ease-in-out; animation-iteration-count: infinite; will-change: transform; }
+@keyframes float-a { 0% { transform: translate(0, 0) rotate(-8deg); } 25% { transform: translate(-46px, -40px) rotate(6deg); } 50% { transform: translate(-80px, 10px) rotate(-14deg); } 75% { transform: translate(-30px, 44px) rotate(4deg); } 100% { transform: translate(0, 0) rotate(-8deg); } }
+@keyframes float-b { 0% { transform: translate(0, 0) rotate(10deg); } 33% { transform: translate(54px, -36px) rotate(-6deg); } 66% { transform: translate(-30px, -64px) rotate(14deg); } 100% { transform: translate(0, 0) rotate(10deg); } }
+@keyframes float-c { 0% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(40px, 46px) rotate(16deg); } 100% { transform: translate(0, 0) rotate(0); } }
+.float-a { animation-name: float-a; } .float-b { animation-name: float-b; } .float-c { animation-name: float-c; }
+/* BLINK: each butterfly fades almost fully out, then twinkles back larger with a bright glow.
+   Rhythm and delay differ per butterfly (set inline), so they never blink in unison. */
+.bf-glow { animation: bf-blink var(--blink, 2.8s) ease-in-out infinite; animation-delay: var(--blink-delay, 0s); }
+@keyframes bf-blink {
+  0%, 100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+  30%      { opacity: 1; transform: scale(1); filter: brightness(1); }
+  42%      { opacity: .05; transform: scale(.7); filter: brightness(1.8); }
+  54%      { opacity: 1; transform: scale(1.18); filter: brightness(1.5) drop-shadow(0 0 14px rgba(232,121,249,.95)); }
+  66%      { opacity: .8; transform: scale(1); filter: brightness(1.15) drop-shadow(0 0 6px rgba(216,180,254,.8)); }
+  80%      { opacity: 1; transform: scale(1); filter: brightness(1); }
+}
+
+/* gentle breathing glow behind the hero illustration */
+.hero-glow { animation: hero-glow 9s ease-in-out infinite; }
+@keyframes hero-glow { 0%, 100% { opacity: .75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
+
+/* calligraphic wordmark: weight + gradient on a script face */
+.wordmark { background: linear-gradient(100deg, #4b2f78 0%, #7447bd 40%, #a855f7 70%, #c084fc 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 1.1px rgba(75, 47, 120, .55); filter: drop-shadow(0 6px 18px rgba(116, 71, 189, .18)); }
+/* Capital A set in an elegant serif italic so it always reads clearly as an upper-case A */
+.wordmark-cap { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 700;
+  font-size: 1.12em; line-height: .8; letter-spacing: -.02em; margin-right: -.06em; -webkit-text-stroke-width: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-wing-l, .bf-wing-r, .bf-float, .bf-glow, .hero-glow, .animate-pulsering { animation: none !important; }
+  *, *::before, *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* siren screen flash (stops for users who prefer reduced motion) */
+@keyframes sirenflash { 0% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .animate-\[sirenflash_0\.6s_steps\(2\)_infinite\] { animation: none; opacity: .6; } }

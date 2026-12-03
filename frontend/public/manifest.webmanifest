@@ -1,0 +1,21 @@
+{
+  "name": "AURA-SHIELD – Women's Safety",
+  "short_name": "AURA-SHIELD",
+  "description": "Predictive women's safety companion: SOS, Follow-Me journeys, smart check-ins and risk maps.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbf8ff",
+  "theme_color": "#7c4dc4",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Emergency SOS", "url": "/sos", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Start a safe journey", "url": "/journey", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Check-in timer", "url": "/checkin", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

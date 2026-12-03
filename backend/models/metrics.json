@@ -1,0 +1,551 @@
+{
+ "city": "Bengaluru",
+ "status": "trained",
+ "model_version": "2.0.202612021111-rf-147957",
+ "trained_at": "2026-12-02T11:11:47",
+ "training_seconds": 137.4,
+ "dataset": {
+  "incidents_total": 12416,
+  "incidents_history_window": 8034,
+  "incidents_label_period": 4382,
+  "verified_share": 0.793,
+  "date_range": [
+   "2023-01-01",
+   "2025-12-30"
+  ],
+  "categories": 8,
+  "resources": 1263,
+  "data_sha1": "1479574273",
+  "rows_total": 21272,
+  "n_features": 17,
+  "features": [
+   {
+    "feature": "bucket_idx",
+    "label": "Time of day"
+   },
+   {
+    "feature": "is_night",
+    "label": "Night-time (22:00-06:00)"
+   },
+   {
+    "feature": "is_weekend",
+    "label": "Weekend"
+   },
+   {
+    "feature": "hist_cell_slot",
+    "label": "Past incidents in this exact area at this time and day type"
+   },
+   {
+    "feature": "hist_cell_all",
+    "label": "Past incidents in this exact area (all times)"
+   },
+   {
+    "feature": "hist_neigh3_slot",
+    "label": "Past incidents within ~800 m at this time and day type"
+   },
+   {
+    "feature": "hist_neigh5_all",
+    "label": "Incident density within ~1.4 km"
+   },
+   {
+    "feature": "neigh3_severity_mean",
+    "label": "Average severity of nearby incidents"
+   },
+   {
+    "feature": "neigh3_violent_share",
+    "label": "Share of nearby incidents that were violent / contact offences"
+   },
+   {
+    "feature": "neigh3_night_share",
+    "label": "Share of nearby incidents happening at night"
+   },
+   {
+    "feature": "neigh3_weekend_share",
+    "label": "Share of nearby incidents happening on weekends"
+   },
+   {
+    "feature": "neigh3_trend",
+    "label": "Recent trend of nearby incidents (rising/falling)"
+   },
+   {
+    "feature": "dist_police_km",
+    "label": "Distance to nearest police station"
+   },
+   {
+    "feature": "police_within_1km",
+    "label": "Police stations within 1 km"
+   },
+   {
+    "feature": "dist_hospital_km",
+    "label": "Distance to nearest hospital"
+   },
+   {
+    "feature": "hospitals_within_1km",
+    "label": "Hospitals within 1 km"
+   },
+   {
+    "feature": "dist_center_km",
+    "label": "Distance from city centre"
+   }
+  ]
+ },
+ "setup": {
+  "task": "Predict next-period risk level (Low/Moderate/High/Critical) per ~550 m grid cell, time of day and day type (weekday/weekend)",
+  "features_window": "2023-2024",
+  "label_period": "2025",
+  "split": "Spatial hold-out by grid cell (75% train / 25% test cells)",
+  "validation": "3-fold spatial GroupKFold cross-validation on training cells",
+  "n_train": 15952,
+  "n_test": 5320,
+  "class_counts": {
+   "Low": 15629,
+   "Moderate": 3651,
+   "High": 1492,
+   "Critical": 500
+  },
+  "thresholds": [
+   2.8,
+   8.633333333333331,
+   23.333333333333332
+  ],
+  "data_note": "Incident source: SYNTHETIC (calibrated to NCRB city-level scale). Police/hospital locations are real OpenStreetMap data."
+ },
+ "models": {
+  "Baseline (history only)": {
+   "accuracy": 0.768796992481203,
+   "precision_macro": 0.6491102449763344,
+   "recall_macro": 0.6168407458520174,
+   "macro_f1": 0.6309098397911443,
+   "weighted_f1": 0.7659127196438608,
+   "kappa_quadratic": 0.7454619265789015,
+   "roc_auc_ovr": null
+  },
+  "Random Forest": {
+   "accuracy": 0.812406015037594,
+   "precision_macro": 0.7006531459614764,
+   "recall_macro": 0.6834459460414706,
+   "macro_f1": 0.6913298739392633,
+   "weighted_f1": 0.8072184478150606,
+   "kappa_quadratic": 0.8062471384512929,
+   "roc_auc_ovr": 0.9279738624771361
+  },
+  "Gradient Boosting": {
+   "accuracy": 0.7357142857142858,
+   "precision_macro": 0.6446952168121034,
+   "recall_macro": 0.7181830843084611,
+   "macro_f1": 0.6702544229229832,
+   "weighted_f1": 0.7581099863102381,
+   "kappa_quadratic": 0.7483706851744275,
+   "roc_auc_ovr": 0.9065415549947593
+  },
+  "XGBoost": {
+   "accuracy": 0.7509398496240601,
+   "precision_macro": 0.659277884520018,
+   "recall_macro": 0.7125107343877276,
+   "macro_f1": 0.677126900329028,
+   "weighted_f1": 0.770370354358072,
+   "kappa_quadratic": 0.7579534351690775,
+   "roc_auc_ovr": 0.914934689887305
+  }
+ },
+ "cross_validation": {
+  "Random Forest": {
+   "macro_f1_mean": 0.6672844472547969,
+   "macro_f1_std": 0.008976928076156524,
+   "folds": [
+    0.6573846652115931,
+    0.6653514905264101,
+    0.6791171860263876
+   ]
+  },
+  "Gradient Boosting": {
+   "macro_f1_mean": 0.6445838933823423,
+   "macro_f1_std": 0.0061254837570270905,
+   "folds": [
+    0.6367784433255522,
+    0.6452326148851373,
+    0.6517406219363379
+   ]
+  },
+  "XGBoost": {
+   "macro_f1_mean": 0.6642374210355881,
+   "macro_f1_std": 0.012711596402910672,
+   "folds": [
+    0.6486126267172838,
+    0.664350702885255,
+    0.6797489335042256
+   ]
+  }
+ },
+ "best_by_macro_f1": "Random Forest",
+ "deployed": "Random Forest",
+ "deployed_classification_report": {
+  "Low": {
+   "precision": 0.8907688479721324,
+   "recall": 0.9210187805505531,
+   "f1-score": 0.9056412850999241,
+   "support": 3887.0
+  },
+  "Moderate": {
+   "precision": 0.509386733416771,
+   "recall": 0.44143167028199565,
+   "f1-score": 0.47298082510168504,
+   "support": 922.0
+  },
+  "High": {
+   "precision": 0.6297297297297297,
+   "recall": 0.6213333333333333,
+   "f1-score": 0.625503355704698,
+   "support": 375.0
+  },
+  "Critical": {
+   "precision": 0.7727272727272727,
+   "recall": 0.75,
+   "f1-score": 0.7611940298507462,
+   "support": 136.0
+  },
+  "accuracy": 0.812406015037594,
+  "macro avg": {
+   "precision": 0.7006531459614764,
+   "recall": 0.6834459460414706,
+   "f1-score": 0.6913298739392633,
+   "support": 5320.0
+  },
+  "weighted avg": {
+   "precision": 0.8032542552664472,
+   "recall": 0.812406015037594,
+   "f1-score": 0.8072184478150606,
+   "support": 5320.0
+  }
+ },
+ "deployed_confusion_matrix": [
+  [
+   3580,
+   292,
+   15,
+   0
+  ],
+  [
+   426,
+   407,
+   88,
+   1
+  ],
+  [
+   13,
+   100,
+   233,
+   29
+  ],
+  [
+   0,
+   0,
+   34,
+   102
+  ]
+ ],
+ "feature_importance": [
+  {
+   "feature": "hist_neigh5_all",
+   "label": "Incident density within ~1.4 km",
+   "mean_abs_shap": 0.08986800012337454
+  },
+  {
+   "feature": "hist_neigh3_slot",
+   "label": "Past incidents within ~800 m at this time and day type",
+   "mean_abs_shap": 0.08170191824608751
+  },
+  {
+   "feature": "hist_cell_all",
+   "label": "Past incidents in this exact area (all times)",
+   "mean_abs_shap": 0.041423560555614664
+  },
+  {
+   "feature": "bucket_idx",
+   "label": "Time of day",
+   "mean_abs_shap": 0.02406453509059454
+  },
+  {
+   "feature": "hist_cell_slot",
+   "label": "Past incidents in this exact area at this time and day type",
+   "mean_abs_shap": 0.014512224181794403
+  },
+  {
+   "feature": "hospitals_within_1km",
+   "label": "Hospitals within 1 km",
+   "mean_abs_shap": 0.011576409482530392
+  },
+  {
+   "feature": "is_night",
+   "label": "Night-time (22:00-06:00)",
+   "mean_abs_shap": 0.010042587741752762
+  },
+  {
+   "feature": "dist_center_km",
+   "label": "Distance from city centre",
+   "mean_abs_shap": 0.010041230147679998
+  },
+  {
+   "feature": "dist_police_km",
+   "label": "Distance to nearest police station",
+   "mean_abs_shap": 0.010011764126295524
+  },
+  {
+   "feature": "neigh3_weekend_share",
+   "label": "Share of nearby incidents happening on weekends",
+   "mean_abs_shap": 0.009353013274856657
+  },
+  {
+   "feature": "neigh3_violent_share",
+   "label": "Share of nearby incidents that were violent / contact offences",
+   "mean_abs_shap": 0.008774824149625254
+  },
+  {
+   "feature": "neigh3_night_share",
+   "label": "Share of nearby incidents happening at night",
+   "mean_abs_shap": 0.007733352614344026
+  },
+  {
+   "feature": "is_weekend",
+   "label": "Weekend",
+   "mean_abs_shap": 0.0077198291381315
+  },
+  {
+   "feature": "dist_hospital_km",
+   "label": "Distance to nearest hospital",
+   "mean_abs_shap": 0.007423297162197157
+  },
+  {
+   "feature": "neigh3_severity_mean",
+   "label": "Average severity of nearby incidents",
+   "mean_abs_shap": 0.0069712532433584325
+  },
+  {
+   "feature": "neigh3_trend",
+   "label": "Recent trend of nearby incidents (rising/falling)",
+   "mean_abs_shap": 0.006337185384456293
+  },
+  {
+   "feature": "police_within_1km",
+   "label": "Police stations within 1 km",
+   "mean_abs_shap": 0.001326321962217482
+  }
+ ],
+ "native_feature_importance": [
+  {
+   "feature": "hist_neigh3_slot",
+   "label": "Past incidents within ~800 m at this time and day type",
+   "importance": 0.22039047899427922
+  },
+  {
+   "feature": "hist_neigh5_all",
+   "label": "Incident density within ~1.4 km",
+   "importance": 0.16844231864216658
+  },
+  {
+   "feature": "hist_cell_all",
+   "label": "Past incidents in this exact area (all times)",
+   "importance": 0.1013819829405447
+  },
+  {
+   "feature": "hist_cell_slot",
+   "label": "Past incidents in this exact area at this time and day type",
+   "importance": 0.05480003334415431
+  },
+  {
+   "feature": "dist_center_km",
+   "label": "Distance from city centre",
+   "importance": 0.048350458462730665
+  },
+  {
+   "feature": "dist_police_km",
+   "label": "Distance to nearest police station",
+   "importance": 0.04427340806183723
+  },
+  {
+   "feature": "bucket_idx",
+   "label": "Time of day",
+   "importance": 0.04311787669032647
+  },
+  {
+   "feature": "neigh3_violent_share",
+   "label": "Share of nearby incidents that were violent / contact offences",
+   "importance": 0.0417385542379202
+  },
+  {
+   "feature": "neigh3_weekend_share",
+   "label": "Share of nearby incidents happening on weekends",
+   "importance": 0.040864058197096265
+  },
+  {
+   "feature": "neigh3_night_share",
+   "label": "Share of nearby incidents happening at night",
+   "importance": 0.04034150685315669
+  },
+  {
+   "feature": "neigh3_severity_mean",
+   "label": "Average severity of nearby incidents",
+   "importance": 0.04023284066284375
+  },
+  {
+   "feature": "dist_hospital_km",
+   "label": "Distance to nearest hospital",
+   "importance": 0.03797943149978317
+  },
+  {
+   "feature": "hospitals_within_1km",
+   "label": "Hospitals within 1 km",
+   "importance": 0.037340994595912454
+  },
+  {
+   "feature": "neigh3_trend",
+   "label": "Recent trend of nearby incidents (rising/falling)",
+   "importance": 0.036365312453894266
+  },
+  {
+   "feature": "is_weekend",
+   "label": "Weekend",
+   "importance": 0.01944470634619753
+  },
+  {
+   "feature": "is_night",
+   "label": "Night-time (22:00-06:00)",
+   "importance": 0.016004433187478056
+  },
+  {
+   "feature": "police_within_1km",
+   "label": "Police stations within 1 km",
+   "importance": 0.008931604829678395
+  }
+ ],
+ "prediction_examples": [
+  {
+   "lat": 12.9975,
+   "lon": 77.7125,
+   "time_of_day": "morning",
+   "day_type": "weekday",
+   "actual": "Low",
+   "predicted": "Low",
+   "confidence": 0.773,
+   "probabilities": {
+    "Low": 0.773,
+    "Moderate": 0.219,
+    "High": 0.008,
+    "Critical": 0.0
+   },
+   "past_incidents_800m": 2.8
+  },
+  {
+   "lat": 12.9175,
+   "lon": 77.6525,
+   "time_of_day": "evening",
+   "day_type": "weekend",
+   "actual": "Low",
+   "predicted": "Low",
+   "confidence": 0.746,
+   "probabilities": {
+    "Low": 0.746,
+    "Moderate": 0.251,
+    "High": 0.003,
+    "Critical": 0.0
+   },
+   "past_incidents_800m": 0.0
+  },
+  {
+   "lat": 12.9125,
+   "lon": 77.5375,
+   "time_of_day": "evening",
+   "day_type": "weekday",
+   "actual": "Moderate",
+   "predicted": "Moderate",
+   "confidence": 0.556,
+   "probabilities": {
+    "Low": 0.162,
+    "Moderate": 0.556,
+    "High": 0.276,
+    "Critical": 0.006
+   },
+   "past_incidents_800m": 15.2
+  },
+  {
+   "lat": 13.0225,
+   "lon": 77.5275,
+   "time_of_day": "afternoon",
+   "day_type": "weekday",
+   "actual": "Moderate",
+   "predicted": "Moderate",
+   "confidence": 0.481,
+   "probabilities": {
+    "Low": 0.023,
+    "Moderate": 0.481,
+    "High": 0.45,
+    "Critical": 0.046
+   },
+   "past_incidents_800m": 17.5
+  },
+  {
+   "lat": 12.8475,
+   "lon": 77.6525,
+   "time_of_day": "afternoon",
+   "day_type": "weekend",
+   "actual": "High",
+   "predicted": "Moderate",
+   "confidence": 0.501,
+   "probabilities": {
+    "Low": 0.086,
+    "Moderate": 0.501,
+    "High": 0.391,
+    "Critical": 0.022
+   },
+   "past_incidents_800m": 13.4
+  },
+  {
+   "lat": 12.9625,
+   "lon": 77.6325,
+   "time_of_day": "night",
+   "day_type": "weekend",
+   "actual": "High",
+   "predicted": "High",
+   "confidence": 0.689,
+   "probabilities": {
+    "Low": 0.012,
+    "Moderate": 0.14,
+    "High": 0.689,
+    "Critical": 0.159
+   },
+   "past_incidents_800m": 37.9
+  },
+  {
+   "lat": 12.9675,
+   "lon": 77.6375,
+   "time_of_day": "night",
+   "day_type": "weekday",
+   "actual": "Critical",
+   "predicted": "Critical",
+   "confidence": 0.859,
+   "probabilities": {
+    "Low": 0.001,
+    "Moderate": 0.01,
+    "High": 0.131,
+    "Critical": 0.859
+   },
+   "past_incidents_800m": 68.8
+  },
+  {
+   "lat": 12.9375,
+   "lon": 77.6225,
+   "time_of_day": "evening",
+   "day_type": "weekday",
+   "actual": "Critical",
+   "predicted": "Critical",
+   "confidence": 0.715,
+   "probabilities": {
+    "Low": 0.001,
+    "Moderate": 0.011,
+    "High": 0.273,
+    "Critical": 0.715
+   },
+   "past_incidents_800m": 61.8
+  }
+ ]
+}

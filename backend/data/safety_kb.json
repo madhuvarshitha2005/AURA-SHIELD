@@ -1,0 +1,296 @@
+{
+ "meta": {
+  "title": "AURA-SHIELD safety knowledge base",
+  "description": "Curated, general personal-safety guidance and Indian emergency helplines used by the assistant's retrieval step. Guidance is general and does not replace advice from police or medical services.",
+  "version": "1.1",
+  "note": "Each document lists example questions (doc2query-style) to improve retrieval recall."
+ },
+ "documents": [
+  {
+   "id": "kb-helplines",
+   "title": "Emergency helplines in India",
+   "tags": "helpline number call emergency police ambulance 112 1091 181 100 108 1930",
+   "text": "112 is the single national emergency number (ERSS) for police, fire and ambulance. 1091 is the Women Helpline. 181 is the Women Helpline for domestic abuse support. 100 reaches the police and 108 an ambulance. 1930 is the National Cyber Crime Helpline for online harassment, threats and fraud. If you cannot speak, many states let 112 calls stay connected so responders can trace the call.",
+   "questions": [
+    "which number should I call",
+    "emergency numbers india",
+    "women helpline number",
+    "how to call police or ambulance",
+    "helpline for cyber fraud"
+   ]
+  },
+  {
+   "id": "kb-followed",
+   "title": "If you think someone is following you",
+   "tags": "followed following stalking stranger behind me car following unsafe scared",
+   "text": "Do not go home or to an empty place. Cross the road or change direction to test whether the person is really following. Head for a busy, well-lit place such as a shop, pharmacy, petrol pump, hotel lobby or metro station and tell staff you feel unsafe. Call a trusted person and talk out loud about where you are. Keep your phone in hand and be ready to call 112. Note a description, vehicle number or clothing if it is safe to do so.",
+   "questions": [
+    "someone keeps walking behind me",
+    "a vehicle is driving slowly beside me",
+    "I think a man is tailing me",
+    "same person keeps showing up wherever I go",
+    "someone waits for me outside every day"
+   ]
+  },
+  {
+   "id": "kb-unsafe-now",
+   "title": "Feeling unsafe right now",
+   "tags": "feel unsafe scared uncomfortable nervous anxious danger worried",
+   "text": "Trust your instincts. Move toward people and light, away from isolated stretches. Share your live location with a trusted contact and start a monitored journey or check-in timer so someone is alerted if you stop responding. Keep the SOS button ready. If you are in immediate danger, call 112.",
+   "questions": [
+    "I am frightened",
+    "I feel terrified and alone",
+    "I am panicking",
+    "something feels wrong here",
+    "I am anxious and nervous"
+   ]
+  },
+  {
+   "id": "kb-emergency",
+   "title": "Immediate danger",
+   "tags": "help attack attacked emergency danger grabbed hurting assault kidnap emergency assistance",
+   "text": "Call 112 immediately or press SOS so your trusted contacts receive your location. Shout loudly for help and draw attention, for example by naming a specific bystander. Get to a public place, a shop or a vehicle with other people. Do not worry about belongings. After you are safe, seek medical help and report to the police; you can file a Zero FIR at any police station regardless of jurisdiction.",
+   "questions": [
+    "someone is attacking me",
+    "I am being grabbed",
+    "I need help immediately",
+    "he won't let me leave",
+    "being kidnapped"
+   ]
+  },
+  {
+   "id": "kb-zero-fir",
+   "title": "Reporting to the police and Zero FIR",
+   "tags": "report police complaint fir zero fir file case",
+   "text": "A Zero FIR can be filed at any police station, which must register it and transfer it to the station with jurisdiction. Note the date, time, place, descriptions and any witnesses. Keep screenshots or records of threats. You may ask for a woman officer when giving a statement. You can also call 112 or 1091 for guidance on reporting.",
+   "questions": [
+    "police won't register my complaint",
+    "how to file a case at any station",
+    "officer refused to write FIR",
+    "file complaint online",
+    "report a crime"
+   ]
+  },
+  {
+   "id": "kb-cab",
+   "title": "Taking a cab or auto safely",
+   "tags": "cab taxi auto uber ola ride driver vehicle wrong route rickshaw",
+   "text": "Book through an app or an official stand. Before getting in, check that the vehicle number, driver name and photo match the booking. Share the trip details or start a Follow-Me journey so a trusted contact can see the route. Sit in the back seat, keep the child lock off and the window slightly open. If the driver deviates or behaves strangely, ask to stop at a busy place, call someone and use the in-app emergency button or 112.",
+   "questions": [
+    "is it safe to take a taxi at night",
+    "ride safety tips",
+    "checking the driver and number plate",
+    "booking a ride alone",
+    "share my ride details"
+   ]
+  },
+  {
+   "id": "kb-wrong-route",
+   "title": "Driver taking a wrong route",
+   "tags": "wrong route driver deviation detour different way",
+   "text": "Ask the driver calmly why the route changed and say a trusted person is tracking the trip. Open the map so the route is visible. If you are uneasy, ask to be dropped at a busy, well-lit place. AURA-SHIELD flags route deviations during a monitored journey and alerts your contacts if you do not confirm you are OK.",
+   "questions": [
+    "driver is taking me somewhere unknown",
+    "driver went off the map route",
+    "rider is not going where I asked",
+    "driver locked the doors and changed direction",
+    "taxi going the wrong way"
+   ]
+  },
+  {
+   "id": "kb-alone",
+   "title": "Travelling alone",
+   "tags": "travelling alone traveling alone solo trip journey commute night alone walking alone",
+   "text": "Plan the route in advance and compare options by predicted risk. Tell someone your route and expected arrival time, or start a Follow-Me journey with check-ins. Keep your phone charged and carry a power bank. Prefer main roads and well-lit, busy places, especially at night. Keep earphones low so you can hear your surroundings. Avoid sharing travel plans publicly on social media.",
+   "questions": [
+    "travelling by myself to a new city",
+    "solo trip safety",
+    "going on a trip alone",
+    "first time travelling alone",
+    "staying at a hotel alone"
+   ]
+  },
+  {
+   "id": "kb-walking-night",
+   "title": "Walking at night",
+   "tags": "night walking dark late evening street lighting alone",
+   "text": "Choose well-lit, busy roads over shortcuts. Walk facing oncoming traffic so a vehicle cannot pull up behind you unnoticed. Keep your hands free and your phone ready. If a stretch feels isolated, wait for a group or take an auto or cab from an official stand. Check the night-time heatmap before you leave.",
+   "questions": [
+    "walking home late",
+    "walking alone after dark",
+    "coming back from work at night",
+    "dark street on my way home",
+    "night walk safety"
+   ]
+  },
+  {
+   "id": "kb-safe-place",
+   "title": "Finding a safe place nearby",
+   "tags": "safe place nearby shelter go where hide refuge police station hospital",
+   "text": "Places that are open, staffed and well lit are usually the best immediate refuge: police stations, hospitals, pharmacies, petrol pumps, hotel lobbies, metro stations and large shops. Tell staff you feel unsafe and ask them to let you wait or call someone. AURA-SHIELD lists the nearest police stations and hospitals from OpenStreetMap data.",
+   "questions": [
+    "where can I go to be safe",
+    "nearest place with people",
+    "somewhere safe to wait",
+    "find shelter nearby",
+    "where to run"
+   ]
+  },
+  {
+   "id": "kb-public-transport",
+   "title": "Buses and metro",
+   "tags": "bus metro train public transport station platform crowd",
+   "text": "Use women-only coaches or seats where available. Stand near the driver, conductor or other women. If someone harasses you, move away, speak up loudly and inform staff or security. Note the vehicle or coach number. Avoid empty platforms late at night; wait near staffed counters or CCTV.",
+   "questions": [
+    "empty train late at night",
+    "bus safety",
+    "metro women coach",
+    "someone bothering me on the bus",
+    "last train home"
+   ]
+  },
+  {
+   "id": "kb-harassment",
+   "title": "Responding to harassment or eve-teasing",
+   "tags": "harassment eve teasing catcalling comments touching groping molestation",
+   "text": "Your safety comes first. If it is safe, say firmly and loudly 'Stop' or 'Move away' to draw attention. Move toward other people or staff. You can call 112 or 1091. Record details such as time, place and description. Sexual harassment is a criminal offence in India and can be reported at any police station.",
+   "questions": [
+    "man exposed himself",
+    "someone touched me inappropriately",
+    "being catcalled",
+    "lewd comments on the street",
+    "groped in a crowd"
+   ]
+  },
+  {
+   "id": "kb-cyber",
+   "title": "Online threats and cyber stalking",
+   "tags": "online cyber stalking threat blackmail morphed photos social media messages",
+   "text": "Do not engage with or pay a blackmailer. Take screenshots with dates and profile links, then block and report the account on the platform. Report at cybercrime.gov.in or call 1930. Review privacy settings and turn off location tagging in posts.",
+   "questions": [
+    "fake profile using my photos",
+    "someone is blackmailing me",
+    "my account got hacked",
+    "abusive messages online",
+    "threatening DMs"
+   ]
+  },
+  {
+   "id": "kb-domestic",
+   "title": "Domestic violence support",
+   "tags": "domestic violence abuse husband partner family home",
+   "text": "Call 181 (Women Helpline) for support and information about protection orders and shelters, or 112 in an emergency. Keep important documents, some money and a phone in a safe place. Agree a code word with a trusted person. The Protection of Women from Domestic Violence Act provides for protection and residence orders through a Protection Officer or magistrate.",
+   "questions": [
+    "husband hits me",
+    "in-laws torture me for dowry",
+    "partner is violent at home",
+    "abuse at home",
+    "I am scared of my family member"
+   ]
+  },
+  {
+   "id": "kb-checkin",
+   "title": "How smart check-ins work",
+   "tags": "check in timer reminder arrive arrival safe confirm grace period",
+   "text": "Set the time you expect to arrive. AURA-SHIELD reminds you shortly before, asks you to confirm 'I'm Safe' when the time is up, waits for the grace period you chose, and then notifies the trusted contacts you selected with your latest location if you allowed it. You can extend or cancel a check-in at any time.",
+   "questions": [
+    "timer that alerts my contacts if I don't respond",
+    "remind me to confirm I'm safe",
+    "alert family if I don't reply",
+    "safety timer",
+    "check on me later"
+   ]
+  },
+  {
+   "id": "kb-follow-me",
+   "title": "Follow-Me journey sharing",
+   "tags": "share location live location follow me track family journey",
+   "text": "Start a journey to give selected trusted contacts a private live link. The link stops working when you arrive, end the journey, revoke it, or when it expires. During the journey the app checks for route deviations and entry into predicted high-risk areas, and it asks you before it escalates to your contacts.",
+   "questions": [
+    "let my family see where I am",
+    "share live location during my trip",
+    "can my sister track my ride",
+    "live tracking link",
+    "send my location while travelling"
+   ]
+  },
+  {
+   "id": "kb-risk-meaning",
+   "title": "What the risk levels mean",
+   "tags": "risk level score safe area low moderate high critical prediction why explain",
+   "text": "Risk levels are statistical predictions from past incident reports, the time of day, the day of week and distance to police stations and hospitals. They are never a guarantee that a place is safe or unsafe. Low can also mean that few incidents were reported. The explanation panel shows which factors raised or lowered the score.",
+   "questions": [
+    "what does high risk mean",
+    "what is a critical area",
+    "how is the risk score calculated",
+    "why is an area red",
+    "risk level explained"
+   ]
+  },
+  {
+   "id": "kb-safe-phrase",
+   "title": "Discreet emergency safe phrase",
+   "tags": "safe phrase discreet silent secret code someone watching",
+   "text": "In Settings you can choose a harmless-sounding safe phrase. Typing it to the assistant sends a silent SOS to your trusted contacts while the assistant replies normally, which helps if someone may be watching your screen.",
+   "questions": [
+    "secret code word for emergency",
+    "how to send sos without anyone noticing",
+    "discreet alert",
+    "safe word feature",
+    "hidden emergency trigger"
+   ]
+  },
+  {
+   "id": "kb-phone-prep",
+   "title": "Preparing your phone",
+   "tags": "phone battery charge sos settings emergency contacts power bank",
+   "text": "Keep your phone charged and carry a power bank on long days. Add trusted contacts in AURA-SHIELD and test that they can receive notifications. Learn your phone's built-in emergency SOS shortcut. Turn on location services when you travel so the app can share your position in an emergency.",
+   "questions": [
+    "what to set up on my phone before going out",
+    "keep battery charged",
+    "emergency contacts on phone",
+    "apps to install for safety",
+    "phone preparation"
+   ]
+  },
+  {
+   "id": "kb-injured",
+   "title": "If you are injured",
+   "tags": "injured hurt bleeding medical doctor hospital ambulance",
+   "text": "Call 108 for an ambulance or 112. Apply firm pressure to bleeding with a clean cloth. Move away from further danger if you can do so safely. The assistant can list the nearest hospitals. After an assault, seek medical care promptly even if injuries seem minor; by law, hospitals in India must give survivors of sexual assault or acid attack free first aid and treatment.",
+   "questions": [
+    "I am hurt and bleeding",
+    "first aid after an attack",
+    "I got injured",
+    "need a doctor",
+    "medical help after assault"
+   ]
+  },
+  {
+   "id": "kb-hostel-pg",
+   "title": "Safety at a PG, hostel or new accommodation",
+   "tags": "pg hostel room accommodation landlord new city stay hotel",
+   "text": "Check that doors and windows lock properly and keep your door locked. Share the address with a trusted person. Verify visitors before opening the door. Save the local police station number and the building manager's contact. Trust your instincts if something feels wrong and report concerns.",
+   "questions": [
+    "new pg safety",
+    "landlord enters my room",
+    "hostel warden is creepy",
+    "checking a new flat",
+    "roommate safety"
+   ]
+  },
+  {
+   "id": "kb-party",
+   "title": "Parties and nights out",
+   "tags": "party pub bar drink drinks night out club spiked",
+   "text": "Go with friends and agree to leave together. Keep your drink with you and do not accept drinks you did not see being poured. If you suddenly feel unwell or very drunk, tell a friend or staff immediately and seek medical help. Arrange your ride home in advance.",
+   "questions": [
+    "going out to a party",
+    "concert or club tonight",
+    "drink was spiked",
+    "staying out late with friends",
+    "getting home after a night out"
+   ]
+  }
+ ]
+}
