@@ -1,0 +1,111 @@
+{
+  "city": "bengaluru",
+  "model": "Random Forest",
+  "split": "GroupShuffleSplit spatial hold-out random_state=7",
+  "test_rows": 5320,
+  "moderate_test_rows": 922,
+  "moderate_predictions": {
+    "Low": 426,
+    "Moderate": 407,
+    "High": 88,
+    "Critical": 1
+  },
+  "confusion_matrix": [
+    [
+      3580,
+      292,
+      15,
+      0
+    ],
+    [
+      426,
+      407,
+      88,
+      1
+    ],
+    [
+      13,
+      100,
+      233,
+      29
+    ],
+    [
+      0,
+      0,
+      34,
+      102
+    ]
+  ],
+  "moderate_shap_rows": 300,
+  "moderate_shap_top": [
+    {
+      "feature": "hist_neigh3_slot",
+      "mean_abs_shap_moderate": 0.082519
+    },
+    {
+      "feature": "hist_neigh5_all",
+      "mean_abs_shap_moderate": 0.075466
+    },
+    {
+      "feature": "hist_cell_all",
+      "mean_abs_shap_moderate": 0.025132
+    },
+    {
+      "feature": "bucket_idx",
+      "mean_abs_shap_moderate": 0.023754
+    },
+    {
+      "feature": "hist_cell_slot",
+      "mean_abs_shap_moderate": 0.013645
+    },
+    {
+      "feature": "is_weekend",
+      "mean_abs_shap_moderate": 0.009841
+    },
+    {
+      "feature": "is_night",
+      "mean_abs_shap_moderate": 0.009653
+    },
+    {
+      "feature": "neigh3_violent_share",
+      "mean_abs_shap_moderate": 0.008992
+    },
+    {
+      "feature": "dist_center_km",
+      "mean_abs_shap_moderate": 0.008552
+    },
+    {
+      "feature": "neigh3_weekend_share",
+      "mean_abs_shap_moderate": 0.007912
+    },
+    {
+      "feature": "dist_hospital_km",
+      "mean_abs_shap_moderate": 0.007892
+    },
+    {
+      "feature": "neigh3_night_share",
+      "mean_abs_shap_moderate": 0.006789
+    },
+    {
+      "feature": "neigh3_severity_mean",
+      "mean_abs_shap_moderate": 0.006277
+    },
+    {
+      "feature": "hospitals_within_1km",
+      "mean_abs_shap_moderate": 0.006264
+    },
+    {
+      "feature": "neigh3_trend",
+      "mean_abs_shap_moderate": 0.006136
+    },
+    {
+      "feature": "dist_police_km",
+      "mean_abs_shap_moderate": 0.004956
+    },
+    {
+      "feature": "police_within_1km",
+      "mean_abs_shap_moderate": 0.001676
+    }
+  ],
+  "note": "Fresh model fit on training cells only; SHAP is class-specific and this is diagnostic, not a retraining result."
+}

@@ -9,6 +9,8 @@ from __future__ import annotations
 import asyncio
 import mimetypes
 import os
+import threading
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
@@ -20,6 +22,37 @@ from . import account, activity, assistant, checkins, city_builder, geo, notify,
 from .config import DEV_MODE, PUBLIC_URL, STATIC_DIR, map_provider_config
 from .db import init_db
 from .risk_engine import engine
+from .llm_provider import provider_status
+
+
+_rate_lock = threading.Lock()
+_rate_buckets: dict[tuple[str, str], tuple[int, float]] = {}
+
+
+def _rate_limit(request: Request) -> tuple[bool, int]:
+    """Small dependency-free fixed-window limiter for one-process deployments.
+
+    It is deliberately bounded and fail-open only when rate limiting is disabled.
+    Multi-instance deployments should put a shared limiter at the edge.
+    """
+    limit = int(os.getenv("AURA_RATE_LIMIT_PER_MINUTE", "600"))
+    if limit <= 0 or not request.url.path.startswith("/api/"):
+        return True, limit
+    client = request.client.host if request.client else "unknown"
+    bucket = int(time.time() // 60)
+    key = (client, request.url.path.split("/", 4)[0:4].__str__())
+    with _rate_lock:
+        count, started = _rate_buckets.get(key, (0, bucket))
+        if started != bucket:
+            count, started = 0, bucket
+        count += 1
+        _rate_buckets[key] = (count, started)
+        # Keep memory bounded without affecting current-window entries.
+        if len(_rate_buckets) > 5000:
+            for old_key, (_, old_bucket) in list(_rate_buckets.items()):
+                if old_bucket < bucket - 1:
+                    _rate_buckets.pop(old_key, None)
+    return count <= limit, max(0, 60 - int(time.time() % 60))
 
 
 @asynccontextmanager
@@ -50,6 +83,10 @@ app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], a
 
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
+    allowed, retry_after = _rate_limit(request)
+    if not allowed:
+        return JSONResponse(status_code=429, content={"detail": "Too many requests; retry shortly."},
+                            headers={"Retry-After": str(retry_after)})
     resp = await call_next(request)
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("X-Frame-Options", "DENY")
@@ -110,7 +147,7 @@ def config_status():
     """Which optional external services are configured (no secrets are returned)."""
     eng = engine()
     return {
-        "llm": {"provider": "anthropic", "configured": bool(os.getenv("ANTHROPIC_API_KEY"))},
+        "llm": provider_status(),
         "notifications": notify.providers_status(),
         "web_push": {"configured": push.available(), "note": "VAPID keys are generated locally; browsers deliver via their push services"},
         "model": {"ready": eng.ready, "version": eng.model_version, "reason": eng.unavailable_reason},

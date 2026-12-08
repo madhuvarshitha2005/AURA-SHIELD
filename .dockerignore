@@ -1,0 +1,12 @@
+.git
+.venv
+node_modules
+frontend/node_modules
+backend/.env
+backend/*.db
+backend/.jwt_secret
+backend/.vapid_private.pem
+backend/static
+__pycache__
+*.pyc
+reports

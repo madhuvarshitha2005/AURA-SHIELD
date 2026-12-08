@@ -1,0 +1,5 @@
+-r requirements.txt
+
+# Optional engineering tools. They are intentionally not required by the API runtime.
+mlflow>=2.16
+locust>=2.31

@@ -22,6 +22,7 @@ Outputs:
 """
 import hashlib
 import json
+import os
 import sys
 import time
 from datetime import datetime
@@ -34,7 +35,8 @@ import pandas as pd
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.metrics import (accuracy_score, classification_report, cohen_kappa_score,
                              confusion_matrix, f1_score, precision_score, recall_score,
-                             roc_auc_score)
+                             average_precision_score, brier_score_loss, roc_auc_score)
+from sklearn.preprocessing import label_binarize
 from sklearn.model_selection import GroupKFold, GroupShuffleSplit
 from sklearn.utils.class_weight import compute_sample_weight
 from xgboost import XGBClassifier
@@ -86,7 +88,7 @@ def fit(name, m, X, y):
 
 
 def scores_for(y_true, pred, proba=None):
-    return {
+    result = {
         "accuracy": accuracy_score(y_true, pred),
         "precision_macro": precision_score(y_true, pred, average="macro", zero_division=0),
         "recall_macro": recall_score(y_true, pred, average="macro", zero_division=0),
@@ -96,6 +98,42 @@ def scores_for(y_true, pred, proba=None):
         "roc_auc_ovr": (roc_auc_score(y_true, proba, multi_class="ovr", average="macro")
                         if proba is not None else None),
     }
+    if proba is not None:
+        classes = np.arange(proba.shape[1])
+        y_bin = label_binarize(y_true, classes=classes)
+        result["pr_auc_ovr_macro"] = average_precision_score(y_bin, proba, average="macro")
+        result["brier_score_macro"] = float(np.mean([
+            brier_score_loss((y_true == cls).astype(int), proba[:, cls]) for cls in classes
+        ]))
+        confidence = np.max(proba, axis=1)
+        correct = (np.argmax(proba, axis=1) == y_true).astype(float)
+        bins = np.linspace(0.0, 1.0, 11)
+        ece = 0.0
+        for lo, hi in zip(bins[:-1], bins[1:]):
+            mask = (confidence >= lo) & ((confidence < hi) if hi < 1 else (confidence <= hi))
+            if np.any(mask):
+                ece += float(mask.mean()) * abs(float(confidence[mask].mean()) - float(correct[mask].mean()))
+        result["calibration_error"] = ece
+    else:
+        result.update({"pr_auc_ovr_macro": None, "brier_score_macro": None,
+                       "calibration_error": None})
+    return result
+
+
+def log_mlflow(metrics: dict, params: dict, model_name: str, model_version: str) -> str:
+    """Best-effort experiment tracking; training remains usable without MLflow."""
+    try:
+        import mlflow
+        mlflow.set_experiment(os.getenv("AURA_MLFLOW_EXPERIMENT", "aura-shield-risk"))
+        with mlflow.start_run(run_name=model_version):
+            mlflow.log_params({"model": model_name, **params})
+            mlflow.log_metrics({k: float(v) for k, v in metrics.items() if isinstance(v, (int, float)) and v is not None})
+            mlflow.set_tag("model_version", model_version)
+        return "logged"
+    except ImportError:
+        return "mlflow_not_installed"
+    except Exception as exc:  # noqa: BLE001
+        return f"mlflow_error:{type(exc).__name__}"
 
 
 def main(city_key="bengaluru"):
@@ -239,6 +277,11 @@ def main(city_key="bengaluru"):
         "feature_importance": importance, "native_feature_importance": native_imp,
         "prediction_examples": examples,
     }
+    metrics["tracking"] = {"mlflow": log_mlflow(
+        results.get(deployed, {}),
+        {"city": city.key, "data_hash": data_hash, "label_year": label_year,
+         "n_features": len(FEATURES), "n_train": len(tr), "n_test": len(te)},
+        deployed, version)}
     (MODELS / "metrics.json").write_text(json.dumps(metrics, indent=1), encoding="utf-8")
 
     # --- figures + markdown report ------------------------------------------------------------
@@ -296,7 +339,14 @@ def main(city_key="bengaluru"):
         cvs = f"{cv[n]['macro_f1_mean']:.3f} +/- {cv[n]['macro_f1_std']:.3f}" if n in cv else "-"
         lines.append(f"| {n} | {r['accuracy']:.3f} | {r['precision_macro']:.3f} | {r['recall_macro']:.3f} | "
                      f"{r['macro_f1']:.3f} | {r['weighted_f1']:.3f} | {r['kappa_quadratic']:.3f} | {auc} | {cvs} |")
-    lines += ["", f"Best macro-F1: **{best_name}**. Deployed: **{deployed}** (best SHAP-compatible model; exact TreeSHAP explanations per prediction).", "",
+    lines += ["", "### Ranking and calibration diagnostics", "",
+              "| Model | PR-AUC (OvR macro) | Brier score | Calibration error |", "|---|---:|---:|---:|"]
+    for n in names:
+        r = results[n]
+        fmt_metric = lambda value: f"{value:.3f}" if value is not None else "-"
+        lines.append(f"| {n} | {fmt_metric(r['pr_auc_ovr_macro'])} | {fmt_metric(r['brier_score_macro'])} | {fmt_metric(r['calibration_error'])} |")
+    lines += ["", "Calibration error is the 10-bin expected calibration error of the top-class confidence; lower is better.",
+              f"Best macro-F1: **{best_name}**. Deployed: **{deployed}** (best SHAP-compatible model; exact TreeSHAP explanations per prediction).", "",
               "![comparison](model_comparison.png)", "",
               "## 3. Deployed model - per-class results", "",
               "| Class | Precision | Recall | F1 | Support |", "|---|---|---|---|---|"]

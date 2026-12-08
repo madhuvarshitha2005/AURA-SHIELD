@@ -13,6 +13,72 @@ The application is designed for Bengaluru and Hyderabad. Incident records used b
 - Scheduled check-ins that can escalate to trusted contacts when they are missed.
 - A retrieval-based safety assistant with optional Anthropic-generated replies.
 - Risk analysis, heatmaps, nearby incidents, risk-aware route comparisons, and an ML model report.
+
+## GenAI architecture (integrated, fail-closed)
+
+The existing predictive model remains the source of location-risk scores. The assistant now exposes an
+auditable GenAI integration layer around it:
+
+- `backend/app/rag_pipeline.py` ingests the curated `backend/data/safety_kb.json`, cleans and chunks documents,
+  deduplicates chunks, adds citations and similarity thresholds, and evaluates Recall@K, Precision@K, MRR and
+  local retrieval latency. Sentence Transformers + FAISS are optional accelerators; the tested default is local TF-IDF.
+- `backend/app/nlp_intelligence.py` provides opt-in Hugging Face intent, distress, NER and summarization adapters.
+  The existing explicit danger classifier remains the emergency authority; distress/emotion is never sufficient to
+  trigger SOS.
+- `backend/app/agent_graph.py` provides typed, approval-gated Risk, Route, Safety Knowledge, Emergency Support and
+  Context/Response nodes, with trace IDs, per-node latency, retry counts and tool-invocation audit fields. It never
+  independently sends SOS, bypasses authentication, or bypasses consent.
+- `GET /api/assistant/intelligence`, `GET /api/assistant/retrieval-evaluation`, `POST /api/assistant/reindex`, and
+  `POST /api/assistant/workflow` are authenticated inspection/advisory endpoints. The existing `/assistant/chat`
+  flow remains the user-facing integration and preserves deterministic SOS behavior.
+
+`transformers` and `langgraph` are declared runtime dependencies. Sentence Transformers and FAISS remain optional
+because they add large Torch/model downloads and FAISS has platform-specific wheels; install them only when the
+target deployment supports them. Set the corresponding `AURA_USE_*` variables in `backend/.env` only after reviewing
+model licenses, storage, latency, and data-sharing implications. No private location or journey context is sent to
+an external LLM unless the selected server-side provider is explicitly configured.
+
+### LLM providers
+
+NVIDIA NIM is the primary provider through its OpenAI-compatible `/v1/chat/completions` endpoint. Configure
+`LLM_PROVIDER=nvidia`, `NVIDIA_API_KEY`, `NVIDIA_BASE_URL=https://integrate.api.nvidia.com/v1`, and the exact
+`NVIDIA_MODEL` identifier supplied by NVIDIA. The API key is read only by the backend and is never returned by
+`/api/config/status`, stored in conversations, logged, or sent to the frontend. Set `LLM_PROVIDER=anthropic` to
+use the preserved Anthropic adapter instead. Missing credentials, timeouts, rate limits, invalid credentials and
+provider errors fall back to the existing deterministic composer with an explicit status.
+
+Run the measured retrieval smoke set with:
+
+```powershell
+\.venv\Scripts\python.exe ml\evaluate_retrieval.py
+```
+
+Run the complete local evaluation report with:
+
+```powershell
+\.venv\Scripts\python.exe ml\evaluate_ai.py
+\.venv\Scripts\python.exe ml\evaluate_ai.py --llm   # one real call to the selected provider, only if configured
+```
+
+Additional validation commands:
+
+```powershell
+\.venv\Scripts\python.exe ml\analyze_weak_class.py
+\.venv\Scripts\python.exe ml\prepare_rag_human_review.py --limit 110
+\.venv\Scripts\python.exe -m locust -f locustfile.py --headless --tags risk -u 6 -r 3 -t 15s --host http://127.0.0.1:8000
+```
+
+Locust tags include `risk`, `rag`, `assistant`, `intelligence`, and `public`. The authenticated tags require a
+dedicated test account through `AURA_LOAD_EMAIL` and `AURA_LOAD_PASSWORD`; never use a real user account for load
+tests. The human-review packet leaves faithfulness and citation labels blank until a reviewer completes them.
+
+The report includes measured retrieval Precision@K/Recall@K/MRR/latency, NLP macro precision/recall/F1,
+retrieval allocation timing, and an explicit LLM status. It reports `not_configured` instead of fabricating
+LLM latency when the selected provider is not configured. On Python/platforms without a FAISS wheel, semantic mode
+uses an explicitly reported NumPy vector-search compatibility backend; the default remains TF-IDF.
+RAG evaluation also reports nDCG@K, deterministic citation verification, and a lexical context-support screening
+signal. The lexical signal is not a factual faithfulness judgment. ML training reports PR-AUC, Brier score,
+calibration error, and optionally logs metrics to MLflow when the development extra is installed.
 - Optional SMS, e-mail, and Web Push notifications.
 - Offline-capable safety tools, including an SOS SMS fallback, an audible siren, and a fake incoming call.
 
@@ -112,6 +178,17 @@ Frontend tests:
 cd frontend
 npm test
 ```
+
+Optional engineering tools:
+
+```bash
+pip install -r backend/requirements-dev.txt
+locust -f locustfile.py --host http://127.0.0.1:8000
+```
+
+The repository includes a Dockerfile, `docker-compose.yml`, `.dockerignore`, and GitHub Actions workflow. Docker
+and Locust are deployment/load-test tools; their measurements must be run against the target environment and are not
+represented as local benchmark results until executed there.
 
 End-to-end tests require the application to be running and a browser environment with Playwright/Chrome available:
 

@@ -16,5 +16,10 @@ pywebpush>=2.0
 py-vapid>=1.9
 # Optional - LLM-written assistant replies when ANTHROPIC_API_KEY is set
 anthropic>=0.70
+# Optional GenAI acceleration (the app has a tested TF-IDF/local fallback):
+# sentence-transformers>=3.0       # downloads Torch and an embedding model when enabled
+# faiss-cpu>=1.8
+transformers>=5.0
+langgraph>=1.2
 # Tests
 pytest>=8

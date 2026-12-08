@@ -26,6 +26,35 @@ from .geo_features import (BUCKETS, CELL, CITIES, DAY_TYPES, DEFAULT_CITY, FEATU
 
 LEVEL_COLORS = {"Low": "#34d399", "Moderate": "#fbbf24", "High": "#fb7185", "Critical": "#be123c"}
 LEVEL_RANK = {lv: i for i, lv in enumerate(RISK_LEVELS)}
+EARTH_RADIUS_KM = 6371.0
+
+
+def _radius_bbox_mask(lat, lon, radius_km, latitudes, longitudes):
+    """Conservative spherical bounding box, including longitude wraparound/poles."""
+    if radius_km < 0:
+        return np.zeros(np.shape(latitudes), dtype=bool)
+    if not np.isfinite(lat) or not np.isfinite(lon) or not np.isfinite(radius_km):
+        return np.ones(np.shape(latitudes), dtype=bool)
+    angular = radius_km / EARTH_RADIUS_KM
+    if angular >= np.pi:
+        return np.ones(np.shape(latitudes), dtype=bool)
+    lat_rad = np.radians(lat)
+    lat_delta = np.degrees(angular)
+    lat_mask = (latitudes >= max(-90.0, lat - lat_delta)) & (latitudes <= min(90.0, lat + lat_delta))
+    if abs(lat_rad) + angular >= np.pi / 2 or abs(lat) > 90 or abs(lon) > 180:
+        return lat_mask
+    ratio = np.sin(angular) / np.cos(lat_rad)
+    if ratio >= 1:
+        return lat_mask
+    lon_delta = np.degrees(np.arcsin(max(-1.0, ratio)))
+    west, east = lon - lon_delta, lon + lon_delta
+    if west < -180:
+        lon_mask = (longitudes >= west + 360) | (longitudes <= east)
+    elif east > 180:
+        lon_mask = (longitudes >= west) | (longitudes <= east - 360)
+    else:
+        lon_mask = (longitudes >= west) & (longitudes <= east)
+    return lat_mask & lon_mask
 
 
 class ModelUnavailable(RuntimeError):
@@ -137,7 +166,8 @@ class RiskEngine:
                 "history_window": self.history_window}
 
     # ------------------------------------------------------------------ point risk + XAI
-    def explain(self, i: int, cls: int, top: int = 6):
+    @lru_cache(maxsize=4096)
+    def _explain_cached(self, i: int, cls: int, top: int = 6):
         X = self.table.loc[[i], FEATURES]
         sv = np.asarray(self.explainer.shap_values(X))[0].T                    # (k classes, f)
         p = self.proba[i]
@@ -157,7 +187,11 @@ class RiskEngine:
                 "shap_for_predicted_class": round(float(own[j]), 3),
                 "direction": "raises risk" if toward_risk[j] > 0 else "lowers risk",
             })
-        return out
+        return tuple(tuple(item.items()) for item in out)
+
+    def explain(self, i: int, cls: int, top: int = 6):
+        """Return deterministic SHAP explanations, reusing repeated cell/slot work."""
+        return [dict(item) for item in self._explain_cached(int(i), int(cls), int(top))]
 
     @staticmethod
     def _fmt(f, v):
@@ -247,8 +281,13 @@ class RiskEngine:
         return tips
 
     def historical_summary(self, lat, lon, radius_km=0.5):
-        d = haversine_km(lat, lon, self.incidents.latitude.to_numpy(), self.incidents.longitude.to_numpy())
-        near = self.incidents[d <= radius_km]
+        latitudes = self.incidents.latitude.to_numpy()
+        longitudes = self.incidents.longitude.to_numpy()
+        candidates = np.flatnonzero(_radius_bbox_mask(lat, lon, radius_km, latitudes, longitudes))
+        d = haversine_km(lat, lon, latitudes[candidates], longitudes[candidates])
+        within_radius = np.zeros(len(self.incidents), dtype=bool)
+        within_radius[candidates] = d <= radius_km
+        near = self.incidents[within_radius]
         ver = near[near.verification_status == "verified"]
         return {
             "kind": "Historical recorded incidents",
@@ -335,11 +374,10 @@ class RiskEngine:
         if lat is None or lon is None or not len(self.res_arr):
             return []
         d = haversine_km(lat, lon, self.res_arr[:, 0], self.res_arr[:, 1])
-        order = np.argsort(d)
+        in_radius = np.flatnonzero(d <= radius_km)
+        order = in_radius[np.argsort(d[in_radius])]
         out, seen = [], set()
         for j in order:
-            if d[j] > radius_km:
-                break
             r = self.resources[j]
             if kind and r["type"] != kind:
                 continue

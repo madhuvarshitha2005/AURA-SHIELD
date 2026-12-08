@@ -8,8 +8,8 @@ Pipeline for every message:
                  (b) live location intelligence - predicted risk, coverage, explanation,
                  (c) nearby emergency resources (real OpenStreetMap police / hospitals / fire stations).
   4. Escalation: explicit danger -> SOS to trusted contacts (real delivery status reported).
-  5. Generation: if ANTHROPIC_API_KEY is set, Claude writes the reply grounded ONLY in the retrieved
-                 context; otherwise (or if the API fails) the built-in NLP composer writes it from the
+  5. Generation: the configured NVIDIA NIM or optional Anthropic provider writes the reply grounded ONLY in the
+                 retrieved context; otherwise (or if the API fails) the built-in NLP composer writes it from the
                  same retrieved context. The response always says which engine answered.
   6. Persistence: messages are stored per conversation; users can delete conversations.
 """
@@ -21,17 +21,22 @@ import re
 
 import numpy as np
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics.pairwise import linear_kernel
 from sklearn.pipeline import FeatureUnion, make_pipeline
 
-from .config import ANTHROPIC_MODEL, DATA_DIR, HELPLINES
+from .config import DATA_DIR, HELPLINES
 from .db import get_db, jload, now_iso, row, rows
 from .risk_engine import engine
 from .schemas import ChatIn
 from .security import current_user
 from .services import create_emergency, fresh_user
+from .agent_graph import graph_status, run_workflow
+from .nlp_intelligence import evaluate_nlp, nlp
+from .rag_pipeline import evaluate_retrieval, rag_index
+from .llm_provider import generate_reply
 
 router = APIRouter(prefix="/api/assistant", tags=["assistant"])
 
@@ -191,6 +196,9 @@ def retrieve_context(text: str, intent: str, lat, lon) -> dict:
     # the intent's terms only nudge the ranking (weight 0.3) and only when the classifier is fairly sure
     exp = INTENT_QUERY.get(intent_name, "") if conf >= 0.3 else ""
     ctx = {"helplines": HELPLINES, "retrieved": kb().search(text, expansion=exp)}
+    # The existing retriever remains the compatibility path; this adds the
+    # optional semantic index and its auditable citations to the same context.
+    ctx["rag"] = rag_index().search(text, k=4, threshold=0.10)
     ctx["retrieval_status"] = "ok" if ctx["retrieved"] else "no_match"
     if lat is not None and lon is not None:
         risk = eng.point_risk(lat, lon)
@@ -320,45 +328,8 @@ def compose_reply(intent, ctx):
 
 # ================================================================ 4. LLM generation (optional)
 def llm_reply(message, history, intent, ctx, draft):
-    """Returns (text, status). status: ok | not_configured | error:<reason>."""
-    if not os.getenv("ANTHROPIC_API_KEY"):
-        return None, "not_configured"
-    try:
-        import anthropic
-    except ImportError:
-        return None, "error:anthropic package not installed"
-    system = ("You are Aura, the in-app safety assistant of AURA-SHIELD, a women's safety app in Bengaluru, India. "
-              "Be calm, warm, brief (max ~110 words) and practical, with situation-specific steps. Use ONLY the "
-              "context JSON for facts (risk levels, places, distances, guidance, phone numbers). Risk levels are AI "
-              "predictions, never guarantees - do not call a place or route 'safe'. If the context says data is "
-              "insufficient, say 'Insufficient Data'. If the person may be in danger, put immediate steps first and "
-              "mention 112. Never claim an action (like SOS) happened unless it is in actions_already_taken.")
-    slim = dict(ctx)
-    if isinstance(slim.get("risk"), dict) and slim["risk"].get("status") == "ok":
-        r = slim["risk"]
-        slim["risk"] = {k: r[k] for k in ("status", "time_bucket", "day_type", "prediction", "coverage",
-                                          "explanation", "historical", "advice") if k in r}
-    payload = {"intent": intent, "actions_already_taken": draft[1], "context": slim, "draft_reply": draft[0]}
-    msgs = [{"role": m["role"], "content": m["content"]} for m in history[-8:]
-            if m.get("role") in ("user", "assistant") and isinstance(m.get("content"), str) and m["content"].strip()]
-    while msgs and msgs[0]["role"] != "user":
-        msgs.pop(0)
-    msgs.append({"role": "user", "content": f"<context>{json.dumps(payload, default=str)}</context>\n\n{message}"})
-    client = anthropic.Anthropic()
-    try:
-        try:   # preserved from v1 (server-side fallback beta); falls back to the standard call if unsupported
-            resp = client.beta.messages.create(model=ANTHROPIC_MODEL, max_tokens=1500, system=system, messages=msgs,
-                                               output_config={"effort": "low"},
-                                               betas=["server-side-fallback-2026-07-01"], fallbacks="default")
-        except TypeError:
-            resp = client.messages.create(model=ANTHROPIC_MODEL, max_tokens=1500, system=system, messages=msgs)
-        if resp.stop_reason == "refusal":
-            return None, "error:refusal"
-        text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text").strip()
-        return (text, "ok") if text else (None, "error:empty response")
-    except Exception as e:  # noqa: BLE001
-        print("LLM unavailable, using built-in composer:", e)
-        return None, f"error:{type(e).__name__}"
+    """Compatibility wrapper; provider selection happens in llm_provider."""
+    return generate_reply(message, history, intent, ctx, draft)
 
 
 # ================================================================ 5. conversations
@@ -428,6 +399,42 @@ def resources(q: str = Query("", max_length=200), lat: float | None = Query(None
     return out
 
 
+class WorkflowIn(BaseModel):
+    query: str = Field(min_length=1, max_length=1000)
+    lat: float | None = None
+    lon: float | None = None
+
+
+@router.get("/intelligence")
+def intelligence(user=Depends(current_user)):
+    """Operational status for the integrated RAG/NLP/agent layer; no secrets."""
+    return {"rag": rag_index().status(), "nlp": nlp().status(), "nlp_evaluation": evaluate_nlp(classify),
+            "retrieval": evaluate_retrieval(),
+            "agents": {"workflow": "aura-safety-v1", **graph_status(),
+                       "human_approval_required_for": ["emergency_support"]}}
+
+
+@router.post("/reindex")
+def reindex(user=Depends(current_user)):
+    """Re-index the curated local knowledge base after a reviewed document update."""
+    return {"status": "ok", "index": rag_index().reindex()}
+
+
+@router.get("/retrieval-evaluation")
+def retrieval_evaluation(user=Depends(current_user)):
+    return evaluate_retrieval()
+
+
+@router.post("/workflow")
+def workflow(body: WorkflowIn, user=Depends(current_user)):
+    """Run the advisory graph. It never performs an emergency action."""
+    intent, confidence = classify(body.query)
+    ctx = retrieve_context(body.query, (intent, confidence), body.lat, body.lon)
+    result = run_workflow(body.query, context=ctx, risk=ctx.get("risk"))
+    result["nlp"] = nlp().analyze(body.query, classify)
+    return result
+
+
 @router.post("/chat")
 def chat(body: ChatIn, user=Depends(current_user)):
     text = body.message.strip()
@@ -477,11 +484,16 @@ def chat(body: ChatIn, user=Depends(current_user)):
             reply = (f"🚨 Emergency alert created. Trusted contacts: {sos['delivery_text']}.\n" + reply)
             actions = ["sos_sent"] + actions
 
+        workflow = run_workflow(text, context=ctx, risk=ctx.get("risk"))
+        ctx["agent_workflow"] = {"workflow": workflow["workflow"], "implementation": workflow["implementation"],
+                                  "nodes": workflow["nodes"], "requires_human_approval": workflow["requires_human_approval"]}
+        nlp_analysis = nlp().analyze(text, classify)
+
         # ---- 5. generation ---------------------------------------------------------------
         llm, llm_status = llm_reply(text, history, intent, ctx, (reply, actions))
         engine_used = "built-in NLP"
         if llm:
-            reply, engine_used = llm, "claude"
+            reply, engine_used = llm, ("nvidia" if llm_status == "ok:nvidia" else "claude")
             if sos:                       # never let generated text hide the real SOS outcome
                 reply = f"🚨 Emergency alert created. Trusted contacts: {sos['delivery_text']}.\n{reply}"
 
@@ -494,6 +506,12 @@ def chat(body: ChatIn, user=Depends(current_user)):
                       "score": risk.get("prediction", {}).get("score")} if risk else None),
             "resources": (ctx.get("police") or [])[:2] + (ctx.get("hospital") or [])[:2],
             "emergency": ({"event_id": sos["event_id"], "delivery": sos["delivery"]} if sos else None),
+            "rag": {"backend": ctx["rag"].get("backend"), "status": ctx["rag"].get("status"),
+                    "latency_ms": ctx["rag"].get("latency_ms"),
+                    "sources": [{"id": x["id"], "title": x["title"], "source": x["source"], "score": x["score"]}
+                                for x in ctx["rag"].get("results", [])]},
+            "nlp": nlp_analysis,
+            "agents": {"nodes": workflow["nodes"], "requires_human_approval": workflow["requires_human_approval"]},
         }
         _save(con, cid, "user", text)
         _save(con, cid, "assistant", reply, meta)

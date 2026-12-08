@@ -1,6 +1,6 @@
 # AURA-SHIELD - ML Model & Evaluation Report
 
-_Generated 2026-12-02 11:11 - model version `2.0.202612021111-rf-147957`_
+_Generated 2026-12-07 10:02 - model version `2.0.202612071002-rf-147957`_
 
 ## 1. Task
 Predict next-period risk level (Low/Moderate/High/Critical) per ~550 m grid cell, time of day and day type (weekday/weekend).
@@ -23,6 +23,16 @@ Predict next-period risk level (Low/Moderate/High/Critical) per ~550 m grid cell
 | Gradient Boosting | 0.736 | 0.645 | 0.718 | 0.670 | 0.758 | 0.748 | 0.907 | 0.645 +/- 0.006 |
 | XGBoost | 0.751 | 0.659 | 0.713 | 0.677 | 0.770 | 0.758 | 0.915 | 0.664 +/- 0.013 |
 
+### Ranking and calibration diagnostics
+
+| Model | PR-AUC (OvR macro) | Brier score | Calibration error |
+|---|---:|---:|---:|
+| Baseline (history only) | - | - | - |
+| Random Forest | 0.732 | 0.066 | 0.052 |
+| Gradient Boosting | 0.687 | 0.087 | 0.031 |
+| XGBoost | 0.710 | 0.082 | 0.018 |
+
+Calibration error is the 10-bin expected calibration error of the top-class confidence; lower is better.
 Best macro-F1: **Random Forest**. Deployed: **Random Forest** (best SHAP-compatible model; exact TreeSHAP explanations per prediction).
 
 ![comparison](model_comparison.png)

@@ -44,7 +44,7 @@ function Bubble({ m, discreet, onAction }) {
               {(meta.actions?.includes("open_planner") || meta.actions?.includes("start_journey")) && <button className="btn-soft btn-sm" onClick={() => onAction("/journey")}><Route size={12} />Plan journey</button>}
               {meta.actions?.includes("open_risk_map") && <button className="btn-soft btn-sm" onClick={() => onAction("/risk")}><MapPin size={12} />Risk map</button>}
             </div>
-            <div className="text-[10px] text-plum-300">{meta.engine === "claude" ? "Claude (LLM) grounded in retrieved context" : `Built-in NLP · intent ${meta.intent} ${Math.round((meta.confidence || 0) * 100)}%`}{meta.llm_status && meta.llm_status.startsWith("error") ? " · LLM unavailable, used fallback" : ""}</div>
+            <div className="text-[10px] text-plum-300">{meta.engine === "claude" ? "Anthropic (LLM) grounded in retrieved context" : meta.engine === "nvidia" ? "NVIDIA NIM (LLM) grounded in retrieved context" : `Built-in NLP · intent ${meta.intent} ${Math.round((meta.confidence || 0) * 100)}%`}{meta.llm_status && meta.llm_status.startsWith("error") ? " · LLM unavailable, used fallback" : ""}</div>
           </div>
         )}
       </div>
@@ -64,10 +64,15 @@ export default function Assistant() {
   const [discreet, setDiscreet] = useState(false);
   const [del, setDel] = useState(null);
   const [cfg, setCfg] = useState(null);
+  const [intel, setIntel] = useState(null);
   const end = useRef(null);
 
   const loadConvs = useCallback(() => api("/assistant/conversations").then(setConvs).catch(() => {}), []);
-  useEffect(() => { loadConvs(); api("/config/status").then(setCfg).catch(() => {}); }, [loadConvs]);
+  useEffect(() => {
+    loadConvs();
+    api("/config/status").then(setCfg).catch(() => {});
+    api("/assistant/intelligence").then(setIntel).catch(() => {});
+  }, [loadConvs]);
   const body = useRef(null);
   useEffect(() => {            // scroll only the chat panel, never the whole page
     const el = body.current;
@@ -121,7 +126,14 @@ export default function Assistant() {
           actions={<button className="btn-soft btn-sm" onClick={() => setDiscreet(true)} title="Plain text-only view that doesn't look like a safety app"><EyeOff size={14} />Discreet mode</button>} />
       )}
       {!discreet && cfg && !cfg.llm.configured && (
-        <p className="mb-3 rounded-2xl bg-lavender-50 px-4 py-2 text-xs text-lavender-800">Replies come from the built-in NLP model with retrieval. Add an <span className="kbd">ANTHROPIC_API_KEY</span> on the server to enable LLM-written replies.</p>
+        <p className="mb-3 rounded-2xl bg-lavender-50 px-4 py-2 text-xs text-lavender-800">Replies come from the built-in NLP model with retrieval. Configure the selected server-side LLM provider to enable grounded generation.</p>
+      )}
+      {!discreet && intel && (
+        <div className="mb-3 grid gap-2 rounded-2xl border border-lavender-100 bg-white/70 p-3 text-[11px] text-plum-500 sm:grid-cols-3">
+          <div><span className="font-semibold text-plum-700">RAG:</span> {intel.rag.backend} · {intel.rag.chunks} chunks</div>
+          <div><span className="font-semibold text-plum-700">Retrieval MRR:</span> {intel.retrieval.mrr} · {intel.retrieval.latency_ms_mean} ms</div>
+          <div><span className="font-semibold text-plum-700">Agents:</span> approval-gated · SOS autonomous: no</div>
+        </div>
       )}
       <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
         {!discreet && (

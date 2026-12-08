@@ -1,0 +1,16 @@
+services:
+  aura-shield:
+    build: .
+    env_file:
+      - ./backend/.env
+    environment:
+      AURA_DB: /data/aura_shield.db
+      AURA_PRELOAD_CITIES: "0"
+    ports:
+      - "8000:8000"
+    volumes:
+      - aura-data:/data
+    restart: unless-stopped
+
+volumes:
+  aura-data:

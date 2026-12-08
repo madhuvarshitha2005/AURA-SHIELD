@@ -38,6 +38,17 @@ def client():
         yield c
 
 
+@pytest.fixture()
+def isolated_unconfigured_llm(monkeypatch):
+    """Keep provider-dependent API assertions independent of backend/.env."""
+    monkeypatch.setenv("LLM_PROVIDER", "nvidia")
+    monkeypatch.setenv("NVIDIA_API_KEY", "")
+    monkeypatch.setenv("NVIDIA_MODEL", "")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    import app.assistant as assistant
+    monkeypatch.setattr(assistant, "llm_reply", lambda *args, **kwargs: (None, "not_configured"))
+
+
 def register(client, email, name="Test User"):
     r = client.post("/api/auth/register", json={"name": name, "email": email, "password": "Secret123"})
     assert r.status_code == 201, r.text
@@ -442,7 +453,7 @@ class TestEmergency:
 
 # ====================================================================== Module 3 - assistant
 class TestAssistant:
-    def test_retrieval_contextual_reply_and_history(self, client, user):
+    def test_retrieval_contextual_reply_and_history(self, client, user, isolated_unconfigured_llm):
         r = client.post("/api/assistant/chat", headers=user, json={"message": "Someone is following me",
                         "lat": MAJESTIC[0], "lon": MAJESTIC[1]}).json()
         assert r["intent"] == "followed" and r["sources"] and r["sources"][0]["id"] == "kb-followed"
@@ -602,7 +613,7 @@ class TestDashboardActivitySettingsModel:
         assert r["verification_status"] == "unverified"
         assert client.get("/api/reports", headers=user).json()[0]["id"] == r["id"]
 
-    def test_health_config_and_security_headers(self, client):
+    def test_health_config_and_security_headers(self, client, isolated_unconfigured_llm):
         r = client.get("/api/health")
         assert r.json()["model_ready"] and r.headers["Cache-Control"] == "no-store"
         assert r.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
