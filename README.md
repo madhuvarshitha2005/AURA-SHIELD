@@ -139,6 +139,19 @@ The setup step creates `.venv`, installs backend dependencies, prepares the data
 
 The application is then available at `http://localhost:8000`. FastAPI's interactive API documentation is at `http://localhost:8000/docs`.
 
+### Docker
+
+Create the local configuration file required by Compose, then build and start the container:
+
+```bash
+cp backend/.env.example backend/.env
+docker compose up --build
+```
+
+On Windows PowerShell, use `Copy-Item backend/.env.example backend/.env` for the first command. The image build
+creates the frontend and trains the Bengaluru and Hyderabad models from the checked-in datasets. Those datasets
+are synthetic, so model predictions are illustrative and are not validated real-world safety measurements.
+
 ### Frontend development
 
 Run the backend first, then start Vite in a second terminal:
@@ -213,7 +226,6 @@ The Hyderabad workflow and the slow city-build test require the corresponding da
 
 - [AUDIT_REPORT.md](./AUDIT_REPORT.md) records historical audit findings and verification notes.
 - [TESTING_REPORT.md](./TESTING_REPORT.md) records the historical module and workflow test results.
-- [CHANGES.md](./CHANGES.md) records historical implementation changes.
 - [reports/model_evaluation.md](./reports/model_evaluation.md) describes the trained model and its evaluation output.
 
 These reports are supporting records; this README is the current setup and architecture guide.

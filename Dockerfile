@@ -13,6 +13,10 @@ COPY backend/requirements.txt ./backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend/ ./backend/
 COPY ml/ ./ml/
+# Model binaries are generated locally and are intentionally Git-ignored. Build both supported-city
+# models from the checked-in datasets so a clean checkout produces a usable container image.
+RUN python /app/ml/train.py --city bengaluru \
+    && python /app/ml/train.py --city hyderabad
 COPY --from=frontend-build /src/backend/static ./backend/static
 EXPOSE 8000
 WORKDIR /app/backend
